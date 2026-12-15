@@ -1,0 +1,32 @@
+/* Mantine's global baseline (@mantine/core/styles/baseline.css), scoped to the
+   mounted subtree. The full stylesheet sets body's font size and line height
+   and would move every other row on the grid; these are the rules Mantine's
+   components rely on, applied only under the adapter's wrapper. */
+
+/* Inside Mantine's own layer, so these sit below Mantine's rules (as body
+   rules would) and below every look file, which is unlayered. */
+/* Every selector is wrapped in :where(), zero specificity, as Mantine's own
+   baseline uses bare element selectors that lose to its component rules. */
+@layer mantine {
+
+/* What baseline.css gives body, given to each mounted root instead (the root
+   is where the bridge defines Mantine's variables). :where() keeps it at zero
+   specificity, so any Mantine rule on the root still wins, as it would over
+   body. Line height is left to inherit from the tile, as our own rows do: the
+   reference has no line-height token. */
+:where([data-adapter="mantine"]) > * {
+  font-family: var(--mantine-font-family);
+  color: var(--mantine-color-text);
+}
+:where([data-adapter="mantine"] *, [data-adapter="mantine"] *::before, [data-adapter="mantine"] *::after) {
+  box-sizing: border-box;
+}
+
+:where([data-adapter="mantine"] :is(input, button, textarea, select)) {
+  font: inherit;
+}
+
+:where([data-adapter="mantine"] :is(button, select)) {
+  text-transform: none;
+}
+}
