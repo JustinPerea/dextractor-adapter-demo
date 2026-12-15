@@ -1,0 +1,69 @@
+name: Dextractor score
+
+# On every pull request: score this repository's component files on the
+# Dextractor grid against the locked reference, diff the 85 tile scores against
+# baseline.json, and post the result as a PR comment. A tile that gets worse
+# fails the check.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Checkout Dextractor
+        run: git clone --depth 1 https://github.com/JustinPerea/dextractor /tmp/dextractor
+
+      - name: Install Dextractor and Chromium
+        run: |
+          cd /tmp/dextractor
+          npm ci --silent
+          npx playwright install --with-deps chromium
+
+      - name: Start the app and the engine
+        run: |
+          cd /tmp/dextractor
+          npm run dev > /tmp/vite.log 2>&1 &
+          npm run engine:full > /tmp/engine.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:4317/health > /dev/null && curl -sf http://127.0.0.1:5173/ > /dev/null; then break; fi
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:4317/health
+
+      - name: Score and diff against the baseline
+        id: score
+        run: |
+          set +e
+          node ci/score.mjs
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+          tail -5 /tmp/vite.log >&2 || true
+
+      - name: Post the result on the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f comment.md ]; then
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md
+          else
+            gh pr comment "${{ github.event.pull_request.number }}" --body "Dextractor score did not finish; see the workflow log."
+          fi
+
+      - name: Fail if a tile got worse
+        if: steps.score.outputs.exit != '0'
+        run: |
+          echo "A tile got worse than the baseline, or the score did not run."
+          exit 1
