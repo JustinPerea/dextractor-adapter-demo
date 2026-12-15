@@ -10,8 +10,8 @@ Mantine 9.9.1 (MIT) mounted in all ten rows of Dextractor's 85-tile grid and hea
 
 ## Result
 
-Unhealed, 85 of 85 tiles fail (total score 1,069). Healed through the gate, 71 of 85 pass (total 28): 12 accepted patches make up these files, 0 refused (14 were accepted in all; 2 on Switch were discarded when Switch was re-healed with stable hooks). Nine rows pass on all seven columns.
+Unhealed, 85 of 85 tiles fail (total score 1,069). Healed through the gate, 71 of 85 pass (total 28). These files were healed again under a stricter gate that also refuses a patch worsening a screen that embeds its row: 13 patches accepted, 3 refused for worsening the orders screen at 320 px, and the fixes found instead are what these files hold. Nine rows pass on all seven columns.
 
 Not healed, because it is Mantine's design: Badge, and the orders screen that shows Badges. Mantine's Badge type is 11 px at weight 700; the reference's type scale has neither, and the gate freezes a component's font size and weight on the rest column, so a heal may not change them. Whether to restyle the library's Badge is a design decision for a person.
 
-Evidence: `evidence/mantine-cleanup.json` (scores, the causes fixed before the heal, the remaining findings) and the rest and dark screenshots beside it.
+Evidence: `evidence/gate-screens.json` (the stricter-gate run, every refusal and its reason), `evidence/mantine-cleanup.json` (scores, the causes fixed before the heal, the remaining findings) and the rest and dark screenshots beside it.
